@@ -1,0 +1,19 @@
+# Keep the build context small and never overwrite the image's Linux-native
+# node_modules with the host's (COPY . . would otherwise clobber the install).
+node_modules
+**/node_modules
+.nuxt
+.output
+.git
+.github
+.idea
+*.log
+.DS_Store
+.env
+.env.*
+Dockerfile
+.dockerignore
+docker-compose.yml
+# the database is mounted at runtime, never baked into the image
+prisma/*.sqlite
+prisma/*.sqlite-journal

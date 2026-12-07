@@ -4,27 +4,26 @@ services:
     build:
       context: .
       dockerfile: Dockerfile
+    env_file: ".env"
+    environment:
+      DATABASE_URL: "file:/app/prisma/db.sqlite"
     ports:
       - ${PORT}:${PORT}
-    environment:
-      NODE_ENV: "production"
     volumes:
-      - .:/app
-      - /app/node_modules
-    command: npm run start
+      - ./prisma:/app/prisma
 
   studio:
     build:
       context: .
       dockerfile: Dockerfile
+      target: deps
     environment:
-      NODE_ENV: "production"
+      DATABASE_URL: "file:/app/prisma/db.sqlite"
     expose:
       - "5555"
     volumes:
-      - .:/app
-      - /app/node_modules
-    command: npm run prisma:studio
+      - ./prisma:/app/prisma
+    command: pnpm prisma:studio
 
   caddy:
     image: caddy:latest

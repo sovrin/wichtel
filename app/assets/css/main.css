@@ -1,0 +1,203 @@
+/* Wichtel: a card of paper on wrapping paper. Pine for accents, cranberry for the one name that matters. */
+
+:root {
+  color-scheme: light dark;
+
+  --paper: light-dark(#f7f4ee, #141a16);
+  --pattern: light-dark(#ebe5d9, #1c241f);
+  --card: light-dark(#fffdf9, #1e2621);
+  --ink: light-dark(#1f2a24, #e9e6df);
+  --muted: light-dark(#6b726c, #9aa39c);
+  --line: light-dark(#e4ddd0, #2e3832);
+  --pine: light-dark(#1f6b45, #6fcf97);
+  --berry: light-dark(#b3263f, #ff7a8f);
+
+  --serif: "Iowan Old Style", "Palatino Linotype", Palatino, Georgia, serif;
+  --sans: ui-sans-serif, -apple-system, system-ui, "Segoe UI", sans-serif;
+  --mono: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+
+  --radius: 14px;
+  --space: 1rem;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+* {
+  margin: 0;
+}
+
+html {
+  color: var(--ink);
+  font: 17px/1.6 var(--sans);
+  -webkit-font-smoothing: antialiased;
+}
+
+/* The old wrapping-paper pattern, behind everything. */
+html {
+  background-color: var(--paper);
+  background-image:
+    radial-gradient(circle at top left, transparent 9%, var(--pattern) 10%, var(--pattern) 15%, transparent 16%),
+    radial-gradient(circle at bottom left, transparent 9%, var(--pattern) 10%, var(--pattern) 15%, transparent 16%),
+    radial-gradient(circle at top right, transparent 9%, var(--pattern) 10%, var(--pattern) 15%, transparent 16%),
+    radial-gradient(circle at bottom right, transparent 9%, var(--pattern) 10%, var(--pattern) 15%, transparent 16%),
+    radial-gradient(circle, transparent 25%, var(--paper) 26%),
+    linear-gradient(45deg, transparent 46%, var(--pattern) 47%, var(--pattern) 52%, transparent 53%),
+    linear-gradient(135deg, transparent 46%, var(--pattern) 47%, var(--pattern) 52%, transparent 53%);
+  background-size: 2em 2em;
+}
+
+h1,
+h2 {
+  font-family: var(--serif);
+  font-weight: 600;
+  line-height: 1.2;
+  text-wrap: balance;
+}
+
+h1 {
+  font-size: clamp(2rem, 6vw, 2.75rem);
+  letter-spacing: -0.01em;
+}
+
+h2 {
+  font-size: 1.4rem;
+}
+
+p,
+li {
+  text-wrap: pretty;
+}
+
+ul {
+  padding-left: 1.25rem;
+}
+
+li::marker {
+  color: var(--pine);
+}
+
+a {
+  color: var(--pine);
+  text-underline-offset: 0.2em;
+}
+
+a:hover {
+  color: var(--berry);
+}
+
+:focus-visible {
+  outline: 2px solid var(--pine);
+  outline-offset: 3px;
+  border-radius: 4px;
+}
+
+/* ── layout ─────────────────────────────────────────────────────────── */
+
+.page {
+  display: grid;
+  grid-template-rows: 1fr auto;
+  gap: calc(var(--space) * 3);
+  width: min(100% - 2rem, 40rem);
+  min-height: 100dvh;
+  margin-inline: auto;
+  padding-block: calc(var(--space) * 3) calc(var(--space) * 1.5);
+}
+
+.stack {
+  display: grid;
+  gap: var(--space);
+  align-content: start;
+}
+
+ul.stack {
+  gap: calc(var(--space) * 0.35);
+}
+
+.stack > .stack {
+  gap: calc(var(--space) * 0.5);
+}
+
+.page > main > .stack {
+  gap: calc(var(--space) * 1.75);
+}
+
+.card {
+  position: relative;
+  overflow: hidden;
+  display: grid;
+  gap: var(--space);
+  padding: calc(var(--space) * 1.75);
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  box-shadow: 0 1px 2px rgb(0 0 0 / 0.04), 0 12px 32px -12px rgb(0 0 0 / 0.12);
+}
+
+/* A ribbon across the top of every card. */
+.card::before {
+  content: "";
+  position: absolute;
+  inset: 0 0 auto;
+  height: 4px;
+  background: repeating-linear-gradient(-45deg, var(--berry) 0 8px, var(--card) 8px 12px, var(--pine) 12px 20px, var(--card) 20px 24px);
+}
+
+footer {
+  font-size: 0.85rem;
+  color: var(--muted);
+  text-align: center;
+}
+
+/* ── pieces ─────────────────────────────────────────────────────────── */
+
+.title {
+  display: grid;
+  gap: calc(var(--space) * 0.25);
+  text-align: center;
+}
+
+.title p {
+  color: var(--muted);
+}
+
+.title strong {
+  color: var(--ink);
+}
+
+.accent {
+  color: var(--pine);
+}
+
+.lead {
+  font-size: 1.2rem;
+  color: var(--muted);
+}
+
+.code {
+  font-family: var(--mono);
+  font-size: clamp(3rem, 12vw, 5rem);
+  color: var(--pine);
+  letter-spacing: -0.04em;
+}
+
+.receiver {
+  color: var(--berry);
+  border-bottom: 2px dashed currentColor;
+}
+
+.ball {
+  position: absolute;
+  width: 8rem;
+  right: -2rem;
+  bottom: -2rem;
+  opacity: 0.2;
+  pointer-events: none;
+}
+
+.break-all {
+  word-break: break-all;
+}

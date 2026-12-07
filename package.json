@@ -1,30 +1,32 @@
 {
   "name": "wichtel",
-  "version": "1.0.0",
-  "main": "index.js",
+  "version": "2.0.0",
+  "private": true,
+  "type": "module",
   "scripts": {
-    "start": "tsx src/server.ts",
-    "watch": "tsx src/server.ts watch src",
-    "prisma:deploy": "npx prisma migrate deploy",
-    "prisma:init": "npx prisma migrate dev --name init",
-    "prisma:generate": "npx prisma generate",
-    "prisma:push": "npx prisma db push",
-    "prisma:studio": "npx prisma studio -n 0.0.0.0 -p 5555"
+    "build": "nuxt build",
+    "dev": "nuxt dev",
+    "dev:vici": "vici nuxt dev",
+    "preview": "nuxt preview",
+    "postinstall": "prisma generate && nuxt prepare",
+    "lint": "eslint .",
+    "lint:fix": "eslint . --fix",
+    "typecheck": "nuxt typecheck",
+    "test": "node --test tests/*_test.ts",
+    "prisma:deploy": "prisma migrate deploy",
+    "prisma:push": "prisma db push",
+    "prisma:studio": "prisma studio -n 0.0.0.0 -p 5555 --browser none"
   },
-  "author": "",
-  "license": "ISC",
-  "description": "",
   "dependencies": {
     "@prisma/client": "^6.0.1",
-    "express": "^4.21.2",
-    "express-basic-auth": "^1",
-    "express-handlebars": "^8",
-    "prisma": "^6.0.1",
-    "tsx": "^4.19.2",
-    "typescript": "^5.7.2"
+    "nuxt": "^4.5.2",
+    "prisma": "^6.0.1"
   },
   "devDependencies": {
-    "@types/express": "^5.0.0",
-    "@types/node": "^22.10.2"
+    "@nuxt/eslint": "^1.17.0",
+    "@types/node": "^24.19.4",
+    "eslint": "^10.11.0",
+    "typescript": "^6.0.3",
+    "vue-tsc": "^3.3.11"
   }
 }
