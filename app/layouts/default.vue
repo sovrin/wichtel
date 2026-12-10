@@ -52,13 +52,15 @@ const scenery = useState('scenery', () => {
       role="status"
       :aria-hidden="ready"
     >
-      <img
-        v-for="n in 3"
-        :key="n"
-        :src="gift"
-        alt=""
-      >
-      <span class="sr-only">Lädt …</span>
+      <div class="gifts">
+        <img
+          v-for="n in 3"
+          :key="n"
+          :src="gift"
+          alt=""
+        >
+      </div>
+      <p>Die Wichtel packen noch ein …</p>
     </div>
     <div
       class="scene"

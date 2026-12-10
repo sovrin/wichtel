@@ -3,6 +3,8 @@
 Secret santa for family and friends: everyone gets a personal link that shows who they give a present to,
 and nothing else. No logins.
 
+![A personal Wichtel link: the present waiting to be unwrapped, snow falling, the Wichtel at the bottom](docs/screenshot.png)
+
 Built with [Nuxt](https://nuxt.com) and [Prisma](https://www.prisma.io) on SQLite.
 
 ## How it works

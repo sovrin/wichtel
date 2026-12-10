@@ -95,7 +95,8 @@ img {
   inset: 0;
   z-index: 1;
   display: flex;
-  gap: calc(var(--px) * 5);
+  flex-direction: column;
+  gap: calc(var(--px) * 6);
   align-items: center;
   justify-content: center;
   opacity: 0;
@@ -110,6 +111,16 @@ img {
   visibility: hidden;
   transition: opacity 0.3s, visibility 0s 0.3s;
   animation: none;
+}
+
+.loader .gifts {
+  display: flex;
+  gap: calc(var(--px) * 5);
+}
+
+.loader p {
+  margin: 0;
+  opacity: 0.8;
 }
 
 .loader img {
