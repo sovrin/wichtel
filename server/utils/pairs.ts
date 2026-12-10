@@ -2,15 +2,16 @@
 export type SecretSantaPairs = Map<string, string>
 export type Exclusions = Record<string, string[]>
 
+// xorshift32: a 32-bit seed in, numbers in [0, 1) out. A zero state would stay zero, so it becomes 1.
 export const xorShift = (seed: number) => {
-  let x = seed
+  let x = seed | 0 || 1
 
   return () => {
     x ^= x << 13
-    x ^= x >> 17
+    x ^= x >>> 17
     x ^= x << 5
 
-    return Math.abs(x) / 0x7FFFFFFF
+    return (x >>> 0) / 2 ** 32
   }
 }
 

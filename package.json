@@ -15,7 +15,7 @@
     "test": "node --test tests/*_test.ts",
     "prisma:deploy": "prisma migrate deploy",
     "prisma:push": "prisma db push",
-    "prisma:studio": "prisma studio -n 0.0.0.0 -p 5555 --browser none"
+    "prisma:studio": "prisma studio"
   },
   "dependencies": {
     "@prisma/client": "^6.0.1",

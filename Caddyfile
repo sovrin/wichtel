@@ -1,6 +1,0 @@
-:8080 {
-    reverse_proxy studio:5555
-    basic_auth {
-        {$BASIC_AUTH_USERNAME} {$BASIC_AUTH_PASSWORD_HASH}
-    }
-}

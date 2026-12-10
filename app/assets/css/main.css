@@ -1,22 +1,36 @@
-/* Wichtel: a card of paper on wrapping paper. Pine for accents, cranberry for the one name that matters. */
+/* Wichtel, in pixels: a snowy night, baubles on strings, and one present to unwrap.
+   Pine is the house colour, bauble red is the one accent.
+   Everything sits on a 3px pixel (--px), the same cell size the snow simulation uses.
+   Shapes: no rounding anywhere; boxes get a one-pixel notch at each corner (.px) and a darker bevel instead of a shadow. */
+
+/* Departure Mono: a pixel font drawn for reading, with digits that stay legible. */
+@font-face {
+  font-family: "Departure Mono";
+  src: url("/fonts/departure-mono.woff2") format("woff2");
+  font-display: swap;
+}
 
 :root {
   color-scheme: light dark;
 
-  --paper: light-dark(#f7f4ee, #141a16);
-  --pattern: light-dark(#ebe5d9, #1c241f);
-  --card: light-dark(#fffdf9, #1e2621);
-  --ink: light-dark(#1f2a24, #e9e6df);
-  --muted: light-dark(#6b726c, #9aa39c);
-  --line: light-dark(#e4ddd0, #2e3832);
-  --pine: light-dark(#1f6b45, #6fcf97);
-  --berry: light-dark(#b3263f, #ff7a8f);
+  --bg: light-dark(#eef3ef, #0b1912);
+  --surface: light-dark(#fbfdfb, #12241a);
+  --tint: light-dark(#e3ece6, #183023);
+  --ink: light-dark(#10301e, #edf3ee);
+  --muted: light-dark(#4f665a, #a2b8aa);
+  --line: light-dark(#d3e0d7, #24402f);
+  --edge: light-dark(#a9bfb0, #315440);
+  --bevel: light-dark(#dfe9e2, #0d1c14);
+  --pine: light-dark(#17603a, #82d6a3);
+  --red: light-dark(#c42a30, #ff7070);
+  --red-dark: light-dark(#8e1c21, #c94a4a);
+  --on-red: light-dark(#fff8f6, #2b0909);
+  --snow: light-dark(rgb(23 96 58 / 0.3), rgb(255 255 255 / 0.6));
+  --drift: light-dark(#ffffff, #eef4f0);
 
-  --serif: "Iowan Old Style", "Palatino Linotype", Palatino, Georgia, serif;
-  --sans: ui-sans-serif, -apple-system, system-ui, "Segoe UI", sans-serif;
-  --mono: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+  --pixel: "Departure Mono", ui-monospace, monospace;
 
-  --radius: 14px;
+  --px: 3px;
   --space: 1rem;
 }
 
@@ -32,39 +46,116 @@
 
 html {
   color: var(--ink);
-  font: 17px/1.6 var(--sans);
-  -webkit-font-smoothing: antialiased;
+  background: var(--bg);
+  font: 16px/1.6 var(--pixel);
 }
 
-/* The old wrapping-paper pattern, behind everything. */
-html {
-  background-color: var(--paper);
-  background-image:
-    radial-gradient(circle at top left, transparent 9%, var(--pattern) 10%, var(--pattern) 15%, transparent 16%),
-    radial-gradient(circle at bottom left, transparent 9%, var(--pattern) 10%, var(--pattern) 15%, transparent 16%),
-    radial-gradient(circle at top right, transparent 9%, var(--pattern) 10%, var(--pattern) 15%, transparent 16%),
-    radial-gradient(circle at bottom right, transparent 9%, var(--pattern) 10%, var(--pattern) 15%, transparent 16%),
-    radial-gradient(circle, transparent 25%, var(--paper) 26%),
-    linear-gradient(45deg, transparent 46%, var(--pattern) 47%, var(--pattern) 52%, transparent 53%),
-    linear-gradient(135deg, transparent 46%, var(--pattern) 47%, var(--pattern) 52%, transparent 53%);
-  background-size: 2em 2em;
+/* Every image here is pixel decoration: it never takes the pointer (clicks go to the button around it), and it
+   can't be selected or dragged out as a ghost image. */
+img {
+  pointer-events: none;
+  user-select: none;
+  -webkit-user-drag: none;
+}
+
+/* Things you poke, grab or unwrap: repeated clicks must not start selecting text. */
+.wichtel,
+.lost-hat,
+.gift-box {
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+/* Hidden until the layout marks it ready (font loaded, snow running). If that never comes, it shows anyway after 4s. */
+.scene {
+  opacity: 0;
+  animation: reveal 0.3s 4s forwards;
+  position: relative;
+  display: grid;
+  grid-template-rows: 1fr auto;
+  min-height: 100dvh;
+}
+
+.scene.ready {
+  opacity: 1;
+  transition: opacity 0.3s;
+  animation: none;
+}
+
+@keyframes reveal {
+  to {
+    opacity: 1;
+  }
+}
+
+/* While the scene is hidden: three gifts hopping in turn. It fades in only if loading takes a moment, and out with
+   the same fallbacks as the scene (ready, or 4s at the latest). */
+.loader {
+  position: fixed;
+  inset: 0;
+  z-index: 1;
+  display: flex;
+  gap: calc(var(--px) * 5);
+  align-items: center;
+  justify-content: center;
+  opacity: 0;
+  pointer-events: none;
+  animation:
+    reveal 0.2s 0.3s forwards,
+    vanish 0.3s 4s forwards;
+}
+
+.loader.ready {
+  opacity: 0;
+  visibility: hidden;
+  transition: opacity 0.3s, visibility 0s 0.3s;
+  animation: none;
+}
+
+.loader img {
+  width: calc(13 * var(--px) * 1.5);
+  image-rendering: pixelated;
+  animation: hop 0.9s steps(4) infinite;
+}
+
+.loader img:nth-child(2) {
+  animation-delay: 0.15s;
+}
+
+.loader img:nth-child(3) {
+  animation-delay: 0.3s;
+}
+
+@keyframes vanish {
+  to {
+    opacity: 0;
+    visibility: hidden;
+  }
+}
+
+body {
+  overflow-x: clip;
 }
 
 h1,
-h2 {
-  font-family: var(--serif);
-  font-weight: 600;
-  line-height: 1.2;
+h2,
+h3 {
+  line-height: 1.1;
   text-wrap: balance;
 }
 
 h1 {
-  font-size: clamp(2rem, 6vw, 2.75rem);
-  letter-spacing: -0.01em;
+  font-size: clamp(2.2rem, 8.5vw, 4.5rem);
+  line-height: 1;
+  text-shadow: calc(var(--px) * 2) calc(var(--px) * 2) 0 var(--edge);
 }
 
 h2 {
-  font-size: 1.4rem;
+  font-size: clamp(1.7rem, 6vw, 2.2rem);
+}
+
+h3 {
+  font-size: 1.35rem;
 }
 
 p,
@@ -72,39 +163,187 @@ li {
   text-wrap: pretty;
 }
 
-ul {
-  padding-left: 1.25rem;
-}
-
-li::marker {
-  color: var(--pine);
-}
-
 a {
   color: var(--pine);
-  text-underline-offset: 0.2em;
+  text-decoration-thickness: var(--px);
+  text-underline-offset: 0.25em;
 }
 
 a:hover {
-  color: var(--berry);
+  color: var(--red);
 }
 
 :focus-visible {
-  outline: 2px solid var(--pine);
-  outline-offset: 3px;
-  border-radius: 4px;
+  outline: var(--px) dashed var(--red);
+  outline-offset: calc(var(--px) * 2);
+}
+
+/* One pixel bitten out of every corner. */
+.px,
+.card,
+.fact,
+.tag,
+.names li,
+.gift-box .label {
+  clip-path: polygon(
+    0 var(--px), var(--px) var(--px), var(--px) 0,
+    calc(100% - var(--px)) 0, calc(100% - var(--px)) var(--px), 100% var(--px),
+    100% calc(100% - var(--px)), calc(100% - var(--px)) calc(100% - var(--px)), calc(100% - var(--px)) 100%,
+    var(--px) 100%, var(--px) calc(100% - var(--px)), 0 calc(100% - var(--px))
+  );
+}
+
+/* ── backdrop ───────────────────────────────────────────────────────── */
+
+/* SnowEngine: falling flakes on a fixed canvas, settled snow on a pixel grid that covers the whole document.
+   The flake canvas also carries the snow colours, which the engine reads back so light-dark() resolves for it. */
+.snow,
+.drifts {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+
+.snow {
+  color: var(--drift);
+  border: 0 solid var(--snow);
+  outline: 0 solid var(--edge);
+}
+
+.drifts {
+  position: absolute;
+  inset: 0 auto auto 0;
+  image-rendering: pixelated;
+}
+
+/* The night sky behind everything, dark mode only: fixed pixel stars, warm yellow so they don't pass for snow.
+   The bright ones are little crosses, and a few of those twinkle by blinking their arms. */
+.sky {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+}
+
+.sky i {
+  --star: #ffe7a3;
+  position: absolute;
+  width: var(--px);
+  height: var(--px);
+  background: var(--star);
+}
+
+.sky i.cross {
+  box-shadow:
+    var(--px) 0 var(--star),
+    calc(var(--px) * -1) 0 var(--star),
+    0 var(--px) var(--star),
+    0 calc(var(--px) * -1) var(--star);
+}
+
+.sky i.twinkle {
+  animation: twinkle 5s steps(1) infinite;
+}
+
+@keyframes twinkle {
+  40% {
+    box-shadow: none;
+  }
+
+  50% {
+    box-shadow:
+      var(--px) 0 var(--star),
+      calc(var(--px) * -1) 0 var(--star),
+      0 var(--px) var(--star),
+      0 calc(var(--px) * -1) var(--star);
+  }
+}
+
+@media (prefers-color-scheme: light) {
+  .sky {
+    display: none;
+  }
+}
+
+/* fewer stars on small screens */
+@media (max-width: 767px) {
+  .sky i:nth-child(2n) {
+    display: none;
+  }
+}
+
+/* A fir garland across the top of the page, long festoons sagging between red ribbons; a 64x12 tile at --px a pixel. */
+.garland {
+  position: absolute;
+  inset: 0 0 auto;
+  height: calc(12 * var(--px));
+  background: url("/images/pixel/garland.png") 0 0 / calc(64 * var(--px)) 100% repeat-x;
+  image-rendering: pixelated;
+  pointer-events: none;
+}
+
+/* Baubles hang from the garland: tiny sprites blown up to whole pixels. */
+.baubles {
+  position: absolute;
+  inset: calc(7 * var(--px)) 0 auto;
+  height: 0;
+  pointer-events: none;
+}
+
+.bauble {
+  position: absolute;
+  top: 0;
+  display: grid;
+  justify-items: center;
+  transform-origin: 50% 0;
+}
+
+.bauble::before {
+  content: "";
+  width: var(--px);
+  height: calc(var(--len) + var(--stretch, 0px)); /* SnowEngine stretches the string and swings the bauble */
+  background: var(--edge);
+}
+
+.bauble img {
+  width: calc(15px * var(--scale, 4));
+  height: auto;
+  margin-top: calc(var(--px) * -1);
+  image-rendering: pixelated;
+}
+
+.bauble:nth-child(1) { left: 2rem; --len: 72px; }
+.bauble:nth-child(2) { left: 8rem; --len: 150px; --scale: 3; }
+.bauble:nth-child(3) { right: 8.5rem; --len: 111px; --scale: 3; }
+.bauble:nth-child(4) { right: 2rem; --len: 39px; }
+
+@media (max-width: 1023px) {
+  .bauble:nth-child(2),
+  .bauble:nth-child(3) {
+    display: none;
+  }
+}
+
+@media (max-width: 767px) {
+  .bauble:nth-child(1) { left: 0.75rem; --len: 18px; --scale: 3; }
+  .bauble:nth-child(4) { right: 0.75rem; --len: 33px; --scale: 3; }
 }
 
 /* ── layout ─────────────────────────────────────────────────────────── */
 
 .page {
+  position: relative;
   display: grid;
-  grid-template-rows: 1fr auto;
-  gap: calc(var(--space) * 3);
   width: min(100% - 2rem, 40rem);
-  min-height: 100dvh;
   margin-inline: auto;
-  padding-block: calc(var(--space) * 3) calc(var(--space) * 1.5);
+  padding-block: calc(var(--space) * 4) calc(var(--space) * 5);
+}
+
+@media (max-width: 767px) {
+  .page {
+    padding-top: calc(var(--space) * 6.5);
+  }
 }
 
 .stack {
@@ -113,63 +352,339 @@ a:hover {
   align-content: start;
 }
 
-ul.stack {
-  gap: calc(var(--space) * 0.35);
-}
-
-.stack > .stack {
-  gap: calc(var(--space) * 0.5);
-}
-
 .page > main > .stack {
-  gap: calc(var(--space) * 1.75);
+  --gap: calc(var(--space) * 2.5);
+  gap: var(--gap);
+}
+
+/* With a card right below, the Wichtel stands on it: pull it down over the gap so its feet touch the card's top. */
+.page > main > .stack > .wichtel:has(+ .card) {
+  margin-bottom: calc(var(--gap) * -1);
 }
 
 .card {
   position: relative;
-  overflow: hidden;
   display: grid;
   gap: var(--space);
-  padding: calc(var(--space) * 1.75);
-  background: var(--card);
-  border: 1px solid var(--line);
-  border-radius: var(--radius);
-  box-shadow: 0 1px 2px rgb(0 0 0 / 0.04), 0 12px 32px -12px rgb(0 0 0 / 0.12);
+  align-content: start;
+  padding: clamp(1.25rem, 5vw, 2rem);
+  background: var(--surface);
+  border: var(--px) solid var(--edge);
+  box-shadow: inset 0 calc(var(--px) * -2) 0 var(--bevel);
 }
 
-/* A ribbon across the top of every card. */
-.card::before {
-  content: "";
-  position: absolute;
-  inset: 0 0 auto;
-  height: 4px;
-  background: repeating-linear-gradient(-45deg, var(--berry) 0 8px, var(--card) 8px 12px, var(--pine) 12px 20px, var(--card) 20px 24px);
-}
-
-footer {
+/* The ground: a snowy strip across the whole width, a few firs and a lit house standing on it. The snow
+   engine treats it as a surface, so drifts pile up along its top edge. */
+.ground {
+  position: relative;
+  padding: calc(var(--px) * 5) 1rem calc(var(--px) * 8);
+  background: var(--tint);
+  border-top: var(--px) solid var(--edge);
+  box-shadow: inset 0 var(--px) 0 var(--bevel);
   font-size: 0.85rem;
   color: var(--muted);
   text-align: center;
 }
 
-/* ── pieces ─────────────────────────────────────────────────────────── */
+.ground__scenery {
+  --s: calc(var(--px) * 2); /* one sprite pixel: 6px, 4px on phones */
+  position: absolute;
+  inset: auto 0 100%;
+  width: min(100% - 2rem, 52rem);
+  height: calc(16 * var(--s)); /* the tallest sprite, the snowman */
+  margin-inline: auto;
+  pointer-events: none;
+}
+
+/* each sprite stands on the ground, centred on its spot (set inline, in percent, kept --half away from the edges) */
+.ground__scenery > * {
+  position: absolute;
+  bottom: 0;
+  translate: -50% 0;
+}
+
+@media (max-width: 559px) {
+  .ground__scenery {
+    --s: calc(var(--px) * 4 / 3);
+  }
+}
+
+.ground__scenery .flip {
+  scale: -1 1;
+}
+
+.ground__scenery img {
+  display: block;
+  image-rendering: pixelated;
+}
+
+.tree {
+  --half: calc(5.5 * var(--s));
+  width: calc(11 * var(--s));
+}
+
+.tree--small {
+  --half: calc(4.125 * var(--s));
+  width: calc(8.25 * var(--s));
+}
+
+.snowman {
+  --half: calc(5.5 * var(--s));
+  width: calc(11 * var(--s));
+}
+
+/* The house is 17x15 sprite pixels at --cell each; smoke and light are placed in those pixels (it is positioned
+   absolutely, like every scenery sprite, so it holds them). */
+.house {
+  --cell: var(--s);
+  --half: calc(8.5 * var(--cell));
+  width: calc(17 * var(--cell));
+}
+
+.house img {
+  width: 100%;
+}
+
+/* Three puffs leave the chimney (sprite columns 12-14) one after another, drifting up and fading, in steps. */
+.smoke i {
+  position: absolute;
+  left: calc(12.5 * var(--cell));
+  bottom: calc(15 * var(--cell));
+  width: calc(var(--cell) * 2);
+  height: calc(var(--cell) * 2);
+  background: light-dark(#9aa8a0, #6f8178);
+  opacity: 0;
+  animation: smoke 4.5s steps(9) infinite;
+}
+
+.smoke i:nth-child(2) {
+  animation-delay: 1.5s;
+}
+
+.smoke i:nth-child(3) {
+  animation-delay: 3s;
+}
+
+@keyframes smoke {
+  0% {
+    opacity: 0.9;
+    transform: translate(0, 0);
+  }
+
+  100% {
+    opacity: 0;
+    transform: translate(calc(var(--cell) * 2), calc(var(--cell) * -9));
+  }
+}
+
+/* The lit window (sprite pixels 5-6, row 10): mostly steady, with a short flicker every few seconds. */
+.light {
+  position: absolute;
+  left: calc(5 * var(--cell));
+  top: calc(10 * var(--cell));
+  width: calc(2 * var(--cell));
+  height: var(--cell);
+  background: #ffe69a;
+  box-shadow: 0 0 calc(var(--cell) * 2) #ffd45e;
+  animation: flicker 7s steps(1) infinite;
+}
+
+@keyframes flicker {
+  0%,
+  100% {
+    opacity: 1;
+  }
+
+  62% {
+    opacity: 0.35;
+  }
+
+  64% {
+    opacity: 0.9;
+  }
+
+  66% {
+    opacity: 0.25;
+  }
+
+  70% {
+    opacity: 1;
+  }
+}
+
+/* A hat knocked off the Wichtel: LostHat moves it with a transform; grab it to throw it. */
+.lost-hat {
+  position: absolute;
+  top: 0;
+  left: 0;
+  z-index: 1;
+  touch-action: none; /* dragging it must not scroll the page */
+  padding: 0;
+  background: none;
+  border: 0;
+  cursor: grab;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.lost-hat img {
+  display: block;
+  width: 60px;
+  image-rendering: pixelated;
+}
+
+.lost-hat:focus-visible {
+  outline: var(--px) dashed var(--red);
+  outline-offset: var(--px);
+}
+
+/* ── header ─────────────────────────────────────────────────────────── */
 
 .title {
   display: grid;
-  gap: calc(var(--space) * 0.25);
+  justify-items: center;
+  gap: calc(var(--space) * 1.25);
   text-align: center;
 }
 
-.title p {
+.title h1 span {
+  color: var(--red);
+}
+
+/* A gift tag with a punched hole. */
+.tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.6em;
+  padding: 0.25em 1em 0.25em 0.75em;
+  font-weight: 400;
+  color: var(--pine);
+  background: var(--tint);
+  box-shadow: inset 0 calc(var(--px) * -1) 0 var(--edge);
+}
+
+.tag::before {
+  content: "";
+  width: calc(var(--px) * 3);
+  aspect-ratio: 1;
+  border: var(--px) solid currentColor;
+}
+
+/* ── pieces ─────────────────────────────────────────────────────────── */
+
+.intro {
+  display: grid;
+  gap: calc(var(--space) * 0.5);
+  text-align: center;
+}
+
+.muted {
   color: var(--muted);
 }
 
-.title strong {
-  color: var(--ink);
+.accent {
+  color: var(--red);
 }
 
-.accent {
-  color: var(--pine);
+.facts {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(13rem, 1fr));
+  gap: calc(var(--px) * 4);
+}
+
+.fact {
+  display: grid;
+  gap: 0.15rem;
+  padding: 1.1rem 1.3rem 1.3rem;
+  background: var(--tint);
+  box-shadow: inset 0 calc(var(--px) * -2) 0 var(--edge);
+}
+
+.fact strong {
+  font-size: 1.9rem;
+  line-height: 1.1;
+}
+
+.fact:first-child {
+  color: var(--on-red);
+  background: var(--red);
+  box-shadow: inset 0 calc(var(--px) * -2) 0 var(--red-dark);
+}
+
+.fact span {
+  font-size: 0.9rem;
+  opacity: 0.85;
+}
+
+.tips {
+  display: grid;
+  gap: 0.6rem;
+  padding: 0;
+  list-style: none;
+}
+
+.tips li {
+  display: grid;
+  grid-template-columns: 1.6rem 1fr;
+  align-items: start;
+}
+
+.tips li::before {
+  content: "";
+  width: calc(var(--px) * 3);
+  aspect-ratio: 1;
+  margin-top: 0.5em;
+  background: var(--red);
+  box-shadow: var(--px) var(--px) 0 var(--red-dark);
+}
+
+.names {
+  display: flex;
+  flex-wrap: wrap;
+  gap: calc(var(--px) * 3);
+  padding: 0;
+  list-style: none;
+}
+
+.names li {
+  padding: 0.3em 0.9em 0.4em;
+  font-weight: 400;
+  background: var(--tint);
+  box-shadow: inset 0 calc(var(--px) * -1) 0 var(--edge);
+}
+
+.rows {
+  display: grid;
+  gap: 1.1rem;
+  padding: 0;
+  list-style: none;
+}
+
+.rows li {
+  display: grid;
+  gap: 0.15rem;
+}
+
+.rows li + li {
+  padding-top: 1.1rem;
+  border-top: var(--px) dashed var(--line);
+}
+
+.rows .pair {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  align-items: baseline;
+}
+
+.pair span {
+  color: var(--muted);
+}
+
+.code {
+  font-size: clamp(5rem, 24vw, 9rem);
+  line-height: 1;
+  color: var(--red);
+  text-shadow: calc(var(--px) * 3) calc(var(--px) * 3) 0 var(--edge);
 }
 
 .lead {
@@ -177,27 +692,752 @@ footer {
   color: var(--muted);
 }
 
-.code {
-  font-family: var(--mono);
-  font-size: clamp(3rem, 12vw, 5rem);
-  color: var(--pine);
-  letter-spacing: -0.04em;
-}
-
-.receiver {
-  color: var(--berry);
-  border-bottom: 2px dashed currentColor;
-}
-
-.ball {
-  position: absolute;
-  width: 8rem;
-  right: -2rem;
-  bottom: -2rem;
-  opacity: 0.2;
-  pointer-events: none;
-}
-
 .break-all {
   word-break: break-all;
+}
+
+/* ── forms (admin) ──────────────────────────────────────────────────── */
+
+.fields {
+  display: flex;
+  flex-wrap: wrap;
+  gap: calc(var(--px) * 4);
+  align-items: end;
+}
+
+.field {
+  display: grid;
+  gap: calc(var(--px) * 2);
+  flex: 1 1 12rem;
+}
+
+.field > span {
+  font-size: 0.85rem;
+  color: var(--muted);
+}
+
+.field.inline {
+  flex: none;
+  justify-items: center;
+}
+
+.field.inline input {
+  width: 10ch;
+  text-align: center;
+}
+
+input,
+select,
+textarea {
+  width: 100%;
+  padding: 0.55em 0.75em;
+  font: inherit;
+  color: var(--ink);
+  background: var(--bg);
+  border: var(--px) solid var(--edge);
+}
+
+textarea {
+  resize: vertical;
+}
+
+input::placeholder,
+textarea::placeholder {
+  color: var(--muted);
+}
+
+input:invalid:not(:placeholder-shown, :focus) {
+  border-color: var(--red);
+}
+
+.btn,
+.toggle {
+  padding: 0.5em 1.1em 0.6em;
+  font: inherit;
+  color: var(--on-red);
+  background: var(--red);
+  border: 0;
+  cursor: pointer;
+  box-shadow: inset 0 calc(var(--px) * -2) 0 var(--red-dark);
+}
+
+.btn,
+.toggle,
+input,
+select,
+textarea {
+  clip-path: polygon(
+    0 var(--px), var(--px) var(--px), var(--px) 0,
+    calc(100% - var(--px)) 0, calc(100% - var(--px)) var(--px), 100% var(--px),
+    100% calc(100% - var(--px)), calc(100% - var(--px)) calc(100% - var(--px)), calc(100% - var(--px)) 100%,
+    var(--px) 100%, var(--px) calc(100% - var(--px)), 0 calc(100% - var(--px))
+  );
+}
+
+.btn:active,
+.toggle:active {
+  transform: translateY(var(--px));
+}
+
+.btn:disabled,
+.toggle:disabled {
+  cursor: default;
+  opacity: 0.55;
+}
+
+.btn.quiet,
+.toggle {
+  color: var(--ink);
+  background: var(--tint);
+  box-shadow: inset 0 calc(var(--px) * -2) 0 var(--edge);
+}
+
+.btn.small {
+  padding: 0.3em 0.8em 0.4em;
+  font-size: 0.85rem;
+}
+
+/* a toggle that is on looks like the pine tag */
+.toggle[aria-pressed="true"] {
+  color: var(--bg);
+  background: var(--pine);
+  box-shadow: inset 0 calc(var(--px) * -2) 0 light-dark(#0e4027, #4fa877);
+}
+
+.toggles,
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: calc(var(--px) * 3);
+  align-items: center;
+}
+
+.grow {
+  flex: 1;
+}
+
+.rows .person {
+  display: flex;
+  gap: calc(var(--px) * 3);
+  align-items: center;
+}
+
+.error {
+  padding: 0.75em 1em;
+  color: var(--red);
+  background: light-dark(#fbe9e9, #2a1416);
+  border: var(--px) solid var(--red);
+}
+
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+/* Folded cards: closed, just the heading and a line on what's inside. */
+.fold summary {
+  display: grid;
+  gap: calc(var(--px) * 2);
+  cursor: pointer;
+  list-style: none;
+}
+
+.fold summary::-webkit-details-marker {
+  display: none;
+}
+
+.fold summary h3::before {
+  content: "▸ ";
+  color: var(--pine);
+}
+
+.fold[open] summary h3::before {
+  content: "▾ ";
+}
+
+.wishes {
+  padding: calc(var(--px) * 4);
+  white-space: pre-line;
+  background: var(--bg);
+}
+
+/* ── admin ────────────────────────────────────────────────────────── */
+
+.admin .title {
+  gap: calc(var(--space) * 0.75);
+}
+
+/* ‹ 2026 › */
+.stepper {
+  display: flex;
+  gap: calc(var(--px) * 4);
+  align-items: center;
+  font-size: 1.25rem;
+}
+
+/* Group tabs sit on the card's top edge like file tabs; each says what's left to do there. */
+.tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: calc(var(--px) * 2);
+  margin: calc(clamp(1.25rem, 5vw, 2rem) * -1) calc(clamp(1.25rem, 5vw, 2rem) * -1) 0;
+  padding: calc(var(--px) * 3) calc(var(--px) * 3) 0;
+  background: var(--bg);
+  border-bottom: var(--px) solid var(--edge);
+}
+
+.tab {
+  display: grid;
+  gap: 0.1em;
+  padding: 0.45em 1em 0.5em;
+  font: inherit;
+  text-align: left;
+  color: var(--muted);
+  background: none;
+  border: 0;
+  cursor: pointer;
+}
+
+.tab[aria-pressed="true"] {
+  color: var(--ink);
+  background: var(--surface);
+  box-shadow: inset 0 calc(var(--px) * 2) 0 var(--red);
+}
+
+.tab.add {
+  align-self: center;
+}
+
+.state {
+  font-size: 0.75rem;
+}
+
+.state.gezogen {
+  color: var(--pine);
+}
+
+.state.neu-ziehen {
+  color: var(--red);
+}
+
+.summary {
+  display: flex;
+  flex-wrap: wrap;
+  gap: calc(var(--px) * 4);
+  align-items: center;
+  justify-content: space-between;
+}
+
+.panel {
+  padding: var(--space);
+  background: var(--bg);
+}
+
+.field.narrow {
+  flex: 0 1 9rem;
+}
+
+/* The three steps of a group, in order. */
+.step {
+  display: grid;
+  gap: calc(var(--space) * 0.75);
+  padding-top: var(--space);
+  border-top: var(--px) dashed var(--line);
+}
+
+.step h3 {
+  display: flex;
+  gap: 0.6em;
+  align-items: center;
+}
+
+.num {
+  display: grid;
+  place-items: center;
+  width: 1.6em;
+  height: 1.6em;
+  font-size: 0.8em;
+  color: var(--bg);
+  background: var(--pine);
+}
+
+.chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: calc(var(--px) * 3);
+  padding: 0;
+  list-style: none;
+}
+
+.chip {
+  display: flex;
+  gap: 0.5em;
+  align-items: center;
+  padding: 0.25em 0.3em 0.25em 0.8em;
+  background: var(--tint);
+}
+
+.chip button {
+  padding: 0 0.45em;
+  font: inherit;
+  color: var(--muted);
+  background: none;
+  border: 0;
+  cursor: pointer;
+}
+
+.chip button:hover {
+  color: var(--red);
+}
+
+/* a person's chip: the name is a button that turns into a small field for renaming */
+.chip .name {
+  padding: 0;
+  color: var(--ink);
+}
+
+.chip .name:hover {
+  color: var(--pine);
+}
+
+.chip .rename {
+  width: auto;
+  padding: 0 0.3em;
+  font-size: inherit;
+}
+
+/* One line per link: sent?, name, token, actions. Sent ones fade back. */
+.links {
+  display: grid;
+  gap: calc(var(--px) * 2);
+  padding: 0;
+  list-style: none;
+}
+
+.links li {
+  display: grid;
+  grid-template-columns: auto 6rem minmax(0, 1fr) auto;
+  gap: calc(var(--px) * 2) calc(var(--px) * 4);
+  align-items: center;
+  padding: calc(var(--px) * 2) calc(var(--px) * 3);
+  background: var(--bg);
+}
+
+.links li.sent > :is(strong, .meta) {
+  opacity: 0.55;
+}
+
+.links .meta {
+  overflow: hidden;
+  font-size: 0.85rem;
+  color: var(--muted);
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.links .token {
+  color: inherit;
+}
+
+/* narrow: the buttons move under the name */
+@media (max-width: 559px) {
+  .links li {
+    grid-template-columns: auto minmax(0, 1fr) auto;
+  }
+
+  .links .actions {
+    grid-column: 2 / -1;
+  }
+}
+
+.check input {
+  width: 1.1rem;
+  height: 1.1rem;
+  accent-color: var(--pine);
+  clip-path: none;
+}
+
+.warn {
+  color: var(--red);
+}
+
+.btn.danger:hover {
+  color: var(--on-red);
+  background: var(--red);
+}
+
+/* ── the present ────────────────────────────────────────────────────── */
+
+.gift {
+  display: grid;
+  place-items: center;
+  min-height: 19rem;
+}
+
+.gift > * {
+  grid-area: 1 / 1;
+}
+
+.gift-box {
+  display: grid;
+  justify-items: center;
+  gap: 1.2rem;
+  padding: 0.5rem 1.5rem;
+  font: inherit;
+  color: inherit;
+  background: none;
+  border: 0;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.gift-box .wrap {
+  position: relative;
+  display: grid;
+  justify-items: center;
+  width: 174px;
+}
+
+/* Ribbon: a pine band down the middle of lid and box; darker bottoms for depth. */
+.lid,
+.box {
+  display: block;
+  background:
+    linear-gradient(90deg, transparent 72px, var(--pine) 0 102px, transparent 0),
+    var(--red);
+}
+
+.lid {
+  position: relative;
+  z-index: 1;
+  width: 100%;
+  height: 42px;
+  box-shadow: inset 0 calc(var(--px) * -2) 0 var(--red-dark);
+  transition: transform 0.45s steps(5), opacity 0.45s steps(5);
+}
+
+.box {
+  width: 150px;
+  height: 126px;
+  background:
+    linear-gradient(90deg, transparent 60px, var(--pine) 0 90px, transparent 0),
+    linear-gradient(transparent 0 36px, var(--pine) 0 60px, transparent 0),
+    var(--red);
+  box-shadow:
+    inset 0 calc(var(--px) * 2) 0 var(--red-dark),
+    inset 0 calc(var(--px) * -2) 0 var(--red-dark);
+}
+
+/* The bow: a 9x5 sprite in 6px pixels, drawn with box-shadows. */
+.bow {
+  position: absolute;
+  z-index: 1;
+  left: 50%;
+  bottom: calc(100% - 6px);
+  width: 54px;
+  height: 30px;
+  margin-left: -27px;
+}
+
+.bow::before {
+  content: "";
+  position: absolute;
+  inset: 0 auto auto 0;
+  width: 6px;
+  height: 6px;
+  box-shadow:
+    6px 0 var(--pine), 12px 0 var(--pine), 36px 0 var(--pine), 42px 0 var(--pine),
+    0 6px var(--pine), 6px 6px var(--pine), 12px 6px var(--pine), 18px 6px var(--pine),
+    30px 6px var(--pine), 36px 6px var(--pine), 42px 6px var(--pine), 48px 6px var(--pine),
+    0 12px var(--pine), 6px 12px var(--pine), 18px 12px var(--pine), 24px 12px var(--pine),
+    30px 12px var(--pine), 42px 12px var(--pine), 48px 12px var(--pine),
+    0 18px var(--pine), 6px 18px var(--pine), 12px 18px var(--pine), 18px 18px var(--pine),
+    30px 18px var(--pine), 36px 18px var(--pine), 42px 18px var(--pine), 48px 18px var(--pine),
+    6px 24px var(--pine), 12px 24px var(--pine), 36px 24px var(--pine), 42px 24px var(--pine);
+}
+
+.gift-box .label {
+  padding: 0.55em 1.3em 0.7em;
+  color: var(--on-red);
+  background: var(--red);
+  box-shadow: inset 0 calc(var(--px) * -2) 0 var(--red-dark);
+}
+
+/* Unopened, the present rattles every few seconds and its button hops along: it wants to be opened. It shakes
+   sideways in whole pixels (so it stays crisp and the snow grid keeps up); each rattle knocks the snow on it loose. */
+.gift:not(.open) .gift-box .wrap {
+  animation: rattle 3s 1.5s steps(1) infinite;
+}
+
+.gift:not(.open) .gift-box .label {
+  animation: nudge 3s 1.5s steps(1) infinite;
+}
+
+.gift-box:hover .wrap,
+.gift-box:hover .label {
+  animation-play-state: paused;
+}
+
+@keyframes rattle {
+  0% {
+    translate: calc(var(--px) * -2) 0;
+  }
+
+  4% {
+    translate: calc(var(--px) * 2) 0;
+  }
+
+  8% {
+    translate: calc(var(--px) * -2) 0;
+  }
+
+  12% {
+    translate: var(--px) 0;
+  }
+
+  16% {
+    translate: calc(var(--px) * -1) 0;
+  }
+
+  20%,
+  100% {
+    translate: 0 0;
+  }
+}
+
+@keyframes nudge {
+  2%,
+  10% {
+    translate: 0 calc(var(--px) * -2);
+  }
+
+  0%,
+  6%,
+  14%,
+  100% {
+    translate: 0 0;
+  }
+}
+
+.gift-box:hover .lid {
+  transform: translateY(calc(var(--px) * -3));
+}
+
+.gift-box:active .label {
+  transform: translateY(var(--px));
+  box-shadow: inset 0 calc(var(--px) * -1) 0 var(--red-dark);
+}
+
+.gift-box:focus-visible {
+  outline: none;
+}
+
+.gift-box:focus-visible .wrap {
+  outline: var(--px) dashed var(--red);
+  outline-offset: calc(var(--px) * 3);
+}
+
+/* Opened: lid flies off, the box sinks away, the name pops up in its place. All in steps, like a sprite. */
+.gift.open .gift-box {
+  pointer-events: none;
+  animation: box-away 0.4s 0.3s steps(4) forwards;
+}
+
+.gift.open .lid {
+  transform: translate(42px, -66px) rotate(15deg);
+  opacity: 0;
+}
+
+.gift.open .label {
+  opacity: 0;
+}
+
+.reveal {
+  display: grid;
+  justify-items: center;
+  gap: 0.5rem;
+  text-align: center;
+  animation: pop-in 0.5s 0.6s steps(5) both;
+}
+
+.reveal .receiver {
+  font-size: clamp(3rem, 14vw, 5.5rem);
+  line-height: 1.05;
+  color: var(--red);
+  text-shadow: calc(var(--px) * 2) calc(var(--px) * 2) 0 var(--red-dark);
+  overflow-wrap: anywhere;
+}
+
+@keyframes box-away {
+  to {
+    transform: translateY(1.5rem);
+    opacity: 0;
+  }
+}
+
+@keyframes pop-in {
+  from {
+    transform: translateY(1rem) scale(0.5);
+    opacity: 0;
+  }
+}
+
+/* ── the Wichtel ────────────────────────────────────────────────────── */
+
+/* The Wichtel stands in a fixed spot, a little left of centre; its bubble hangs beside it, positioned absolutely, so
+   no line of text, long or short, ever moves it. */
+.wichtel {
+  --spot: max(0px, 50% - 9rem);
+  --sprite: 60px;
+  position: relative;
+  display: flex;
+  align-items: flex-end;
+  min-height: 9rem; /* room for a three-line bubble, so nothing above or below jumps either */
+}
+
+.wichtel button {
+  flex: none;
+  margin-left: var(--spot);
+  padding: 0;
+  background: none;
+  border: 0;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.wichtel button:focus-visible {
+  outline: var(--px) dashed var(--red);
+  outline-offset: var(--px);
+}
+
+.wichtel img {
+  display: block;
+  width: var(--sprite);
+  image-rendering: pixelated;
+}
+
+/* The Wichtel's speech bubble: comic paper in both modes, a one-pixel ink outline drawn with box-shadows (which
+   leaves the corners notched, like a sprite), a heavier bottom edge, and a stepped tail pointing at the Wichtel. */
+.bubble {
+  --paper: #fbf8ef;
+  --ink: #1a221c;
+  position: absolute;
+  left: calc(var(--spot) + var(--sprite) + var(--px) * 8);
+  bottom: calc(var(--px) * 12); /* the tail's tip lands on the face: 38px up a 88px sprite */
+  max-width: min(17rem, 100% - var(--spot) - var(--sprite) - var(--px) * 8);
+  padding: 0.55em 0.9em 0.6em;
+  color: var(--ink);
+  background: var(--paper);
+  box-shadow:
+    var(--px) 0 0 var(--ink),
+    calc(var(--px) * -1) 0 0 var(--ink),
+    0 calc(var(--px) * -1) 0 var(--ink),
+    0 calc(var(--px) * 2) 0 var(--ink);
+}
+
+/* The tail: a wedge drawn cell by cell to the left of the bottom-left corner (generated, x: cells left, y: cells up):
+   ink outline, paper inside, and the paper column at x = -1 opens the bubble's own outline into it. */
+.bubble::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  bottom: 0;
+  width: var(--px);
+  height: var(--px);
+  box-shadow:
+    calc(var(--px) * -2) calc(var(--px) * -4) 0 var(--ink),
+    calc(var(--px) * -1) calc(var(--px) * -4) 0 var(--paper),
+    calc(var(--px) * -3) calc(var(--px) * -3) 0 var(--ink),
+    calc(var(--px) * -2) calc(var(--px) * -3) 0 var(--paper),
+    calc(var(--px) * -1) calc(var(--px) * -3) 0 var(--paper),
+    calc(var(--px) * -4) calc(var(--px) * -2) 0 var(--ink),
+    calc(var(--px) * -3) calc(var(--px) * -2) 0 var(--paper),
+    calc(var(--px) * -2) calc(var(--px) * -2) 0 var(--paper),
+    calc(var(--px) * -1) calc(var(--px) * -2) 0 var(--paper),
+    calc(var(--px) * -5) calc(var(--px) * -1) 0 var(--ink),
+    calc(var(--px) * -4) calc(var(--px) * -1) 0 var(--paper),
+    calc(var(--px) * -3) calc(var(--px) * -1) 0 var(--paper),
+    calc(var(--px) * -2) calc(var(--px) * -1) 0 var(--paper),
+    calc(var(--px) * -1) calc(var(--px) * -1) 0 var(--paper),
+    calc(var(--px) * -6) calc(var(--px) * 0) 0 var(--ink),
+    calc(var(--px) * -5) calc(var(--px) * 0) 0 var(--paper),
+    calc(var(--px) * -4) calc(var(--px) * 0) 0 var(--paper),
+    calc(var(--px) * -3) calc(var(--px) * 0) 0 var(--paper),
+    calc(var(--px) * -2) calc(var(--px) * 0) 0 var(--paper),
+    calc(var(--px) * -1) calc(var(--px) * 0) 0 var(--paper),
+    calc(var(--px) * -6) calc(var(--px) * 1) 0 var(--ink),
+    calc(var(--px) * -5) calc(var(--px) * 1) 0 var(--ink),
+    calc(var(--px) * -4) calc(var(--px) * 1) 0 var(--ink),
+    calc(var(--px) * -3) calc(var(--px) * 1) 0 var(--ink),
+    calc(var(--px) * -2) calc(var(--px) * 1) 0 var(--ink),
+    calc(var(--px) * -1) calc(var(--px) * 1) 0 var(--ink),
+    calc(var(--px) * -6) calc(var(--px) * 2) 0 var(--ink),
+    calc(var(--px) * -5) calc(var(--px) * 2) 0 var(--ink),
+    calc(var(--px) * -4) calc(var(--px) * 2) 0 var(--ink),
+    calc(var(--px) * -3) calc(var(--px) * 2) 0 var(--ink),
+    calc(var(--px) * -2) calc(var(--px) * 2) 0 var(--ink),
+    calc(var(--px) * -1) calc(var(--px) * 2) 0 var(--ink);
+}
+
+/* each new line pops in, in steps like the rest of the sprites */
+.bubble .say {
+  display: block;
+  animation: say 0.2s steps(3) both;
+}
+
+@keyframes say {
+  from {
+    opacity: 0;
+    transform: translateY(var(--px));
+  }
+}
+
+.wichtel.cheer img {
+  animation: hop 0.5s 0.6s steps(4) 2;
+}
+
+@keyframes hop {
+  50% {
+    transform: translateY(-15px);
+  }
+}
+
+/* ── countdown ──────────────────────────────────────────────────────── */
+
+.fact small {
+  color: var(--muted);
+}
+
+/* ── motion ─────────────────────────────────────────────────────────── */
+
+@media (prefers-reduced-motion: reduce) {
+  .lid {
+    transition: none;
+  }
+
+  /* the house just sits there, lit; the stars just shine; the gifts wait */
+  .smoke,
+  .light,
+  .loader img,
+  .gift-box .wrap,
+  .gift-box .label,
+  .sky i {
+    animation: none;
+  }
+
+  .smoke i {
+    animation: none;
+  }
+
+  .gift.open .gift-box,
+  .wichtel.cheer img,
+  .bubble .say,
+  .reveal {
+    animation-duration: 1ms;
+    animation-delay: 0s;
+  }
 }

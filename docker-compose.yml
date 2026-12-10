@@ -12,23 +12,16 @@ services:
     volumes:
       - ./prisma:/app/prisma
 
-  studio:
+  # One-off after schema changes: apply the migrations in prisma/migrations to ./prisma/db.sqlite.
+  #   docker compose run --rm migrate
+  migrate:
+    profiles: [tools]
     build:
       context: .
       dockerfile: Dockerfile
       target: deps
     environment:
       DATABASE_URL: "file:/app/prisma/db.sqlite"
-    expose:
-      - "5555"
     volumes:
       - ./prisma:/app/prisma
-    command: pnpm prisma:studio
-
-  caddy:
-    image: caddy:latest
-    ports:
-      - "8080:8080"
-    volumes:
-      - ./Caddyfile:/etc/caddy/Caddyfile
-    env_file: ".env"
+    command: pnpm prisma:deploy
