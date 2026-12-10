@@ -12,17 +12,43 @@ model Group {
   name         String        @unique
   deadline     String        @default("12-24")
   value        Int
-  participants Participant[] @relation("ParticipantGroups")
+  participants Participant[]
+  assignments  Assignment[]
   createdAt    DateTime      @default(now())
   updatedAt    DateTime      @updatedAt
 }
 
+// A person in one group. Someone in two groups is two entries, each with its own exclusions and draws.
 model Participant {
   id         String        @id @default(cuid())
-  name       String        @unique
-  groups     Group[]       @relation("ParticipantGroups")
+  name       String
+  group      Group         @relation(fields: [groupId], references: [id], onDelete: Cascade)
+  groupId    String
   excludes   Participant[] @relation("Excludes")
   excludedBy Participant[] @relation("Excludes")
+  gives      Assignment[]  @relation("Gives")
+  receives   Assignment[]  @relation("Receives")
   createdAt  DateTime      @default(now())
   updatedAt  DateTime      @updatedAt
+
+  @@unique([groupId, name])
+}
+
+// One drawn pair of a group's draw for a year. Stored, so later edits never reshuffle a draw; the token is the
+// giver's personal link and shows this assignment only.
+model Assignment {
+  id         String      @id @default(cuid())
+  year       Int
+  token      String      @unique
+  group      Group       @relation(fields: [groupId], references: [id], onDelete: Cascade)
+  groupId    String
+  giver      Participant @relation("Gives", fields: [giverId], references: [id], onDelete: Cascade)
+  giverId    String
+  receiver   Participant @relation("Receives", fields: [receiverId], references: [id], onDelete: Cascade)
+  receiverId String
+  // the giver's own wish list: shown to whoever drew them, carried over when the group is redrawn
+  wishes     String?
+  createdAt  DateTime    @default(now())
+
+  @@unique([groupId, year, giverId])
 }

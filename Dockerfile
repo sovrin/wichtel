@@ -1,20 +1,42 @@
-# Use Node.js 22 as the base image
-FROM node:22
+# Production image: builds the Nuxt app and runs its Node server.
+#
+#   docker compose up -d --build
+#
+# The SQLite database is not in the image; compose mounts ./prisma.
+FROM node:24-slim AS deps
 
-# Set the working directory
+# Prisma's query engine needs OpenSSL; pnpm ships with Node via corepack.
+RUN apt-get update && apt-get install -y --no-install-recommends openssl \
+    && rm -rf /var/lib/apt/lists/* \
+    && corepack enable
+
 WORKDIR /app
 
-# Copy the rest of the application code
+# Scripts are skipped: the postinstall needs the sources. Prisma's engines are
+# fetched by `prisma generate` in the build stage.
+COPY package.json pnpm-lock.yaml pnpm-workspace.yaml ./
+RUN --mount=type=cache,id=pnpm-store,target=/pnpm/store \
+    pnpm install --frozen-lockfile --ignore-scripts --store-dir /pnpm/store
+
+COPY prisma/schema.prisma ./prisma/schema.prisma
+RUN pnpm prisma generate
+
+FROM deps AS build
+
 COPY . .
+RUN pnpm build
 
-# Install dependencies
-RUN npm install
+FROM node:24-slim AS runtime
 
-# Run Prisma deploy and generate
-RUN npm run prisma:deploy && npm run prisma:generate
+RUN apt-get update && apt-get install -y --no-install-recommends openssl \
+    && rm -rf /var/lib/apt/lists/*
 
-# Expose port 3000
+WORKDIR /app
+COPY --from=build /app/.output ./.output
+
+ENV NODE_ENV=production \
+    DATABASE_URL=file:/app/prisma/db.sqlite \
+    PORT=3000
+
 EXPOSE 3000
-
-# Start the application
-CMD ["npm", "run", "start"]
+CMD ["node", ".output/server/index.mjs"]
